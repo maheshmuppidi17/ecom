@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.ecom.dto.ProductRequest;
 import com.example.ecom.dto.ProductResponse;
+import com.example.ecom.exception.ProductAlreadyExistsException;
 import com.example.ecom.model.Product;
 import com.example.ecom.repo.ProductRepository;
 import com.example.ecom.service.ProductService;
@@ -27,7 +28,7 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponse addProduct(ProductRequest productRequest) {
     	logger.info("product information cannot be null");
 		if (productRepository.findByName(productRequest.getName()).isPresent()) {
-			throw new RuntimeException("Product already exists");
+			throw new ProductAlreadyExistsException("Product already exists");
 		}
 		Product product = new Product();
 		BeanUtils.copyProperties(productRequest, product);

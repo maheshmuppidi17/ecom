@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
     
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<AppResponseDto> handleIllegalArgumentException(IllegalArgumentException ex) {
-        AppResponseDto response = new AppResponseDto(4002, ex.getMessage(), null);
+        AppResponseDto response = new AppResponseDto(4003, ex.getMessage(), null);
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 

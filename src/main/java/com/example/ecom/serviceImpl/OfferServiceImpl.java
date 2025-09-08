@@ -27,7 +27,7 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public OfferResponse createOffer(OfferRequest offerRequest) {
-    	logger.warn("offer code cannot be null");
+    	logger.info("offer code cannot be null");
         if (offerRequest == null) throw new IllegalArgumentException("Offer cannot be null");
         if (!StringUtils.hasText(offerRequest.getCode())) {
             throw new IllegalArgumentException("Offer code is required");
@@ -56,7 +56,7 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public Offer getOfferByCode(String code) {
-    	logger.error("offer code not found");
+    	logger.info("offer code not found : "+ code);
         return offerRepository.findByCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Offer not found: " + code));
     }

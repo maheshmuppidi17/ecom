@@ -27,7 +27,7 @@ public class OfferController {
 
     @PostMapping("/create")
     public ResponseEntity<AppResponseDto> createOffer(@Valid @RequestBody OfferRequest offerRequest) {
-    	logger.warn("create the offer code with discount precentage");
+    	logger.info("create the offer code with discount precentage");
     	OfferResponse offerResponse=offerService.createOffer(offerRequest);
     	AppResponseDto appResponseDto=new AppResponseDto(2001,"Offer code created successfully",offerResponse);
         return new ResponseEntity<AppResponseDto>(appResponseDto, HttpStatus.OK);
@@ -35,7 +35,7 @@ public class OfferController {
 
     @GetMapping("/{code}")
     public ResponseEntity<AppResponseDto> getByCode(@PathVariable String code) {
-    	logger.error("Invalid offer code provided");
+    	logger.info("Invalid offer code provided :" + code );
     	Offer offerCode=offerService.getOfferByCode(code);
     	AppResponseDto appResponseDto=new AppResponseDto(2001, "Offer Code", offerCode);
         return new ResponseEntity<AppResponseDto>(appResponseDto, HttpStatus.OK);

@@ -68,6 +68,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
     
+    @ExceptionHandler(ProductAlreadyExistsException.class)
+    public ResponseEntity<AppResponseDto> handleRuntimeException(ProductAlreadyExistsException ex) {
+        AppResponseDto response = new AppResponseDto(4002, ex.getMessage(), null);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+    
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<AppResponseDto> handleIllegalArgumentException(IllegalArgumentException ex) {
         AppResponseDto response = new AppResponseDto(4002, ex.getMessage(), null);

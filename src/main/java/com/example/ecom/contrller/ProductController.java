@@ -7,7 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.ecom.dto.ProductDTO;
+import com.example.ecom.dto.AppResponseDto;
+import com.example.ecom.dto.ProductRequest;
+import com.example.ecom.dto.ProductResponse;
 import com.example.ecom.model.Product;
 import com.example.ecom.service.ProductService;
 
@@ -19,25 +21,23 @@ public class ProductController {
 
     @Autowired private ProductService productService;
 
-    @GetMapping("/all")
-    public ResponseEntity<List<Product>> getAllProducts() {
-        return ResponseEntity.ok(productService.getAllProducts());
-    }
+    @PostMapping("/register")
+	public ResponseEntity<AppResponseDto> addProduct(@Valid @RequestBody ProductRequest productRequest) {
+		ProductResponse productResponse = productService.addProduct(productRequest);
+		AppResponseDto appResponseDto = new AppResponseDto(1001, "product added successfully", productResponse);
+		return new ResponseEntity<AppResponseDto>(appResponseDto, HttpStatus.CREATED);
+	}
 
-    @GetMapping("/search")
-    public ResponseEntity<List<Product>> search(@RequestParam String keyword) {
-        return ResponseEntity.ok(productService.searchProducts(keyword));
-    }
-    @PostMapping
-    public ResponseEntity<Product> addProduct(@Valid @RequestBody ProductDTO productDTO) {
-        Product product = new Product();
-        product.setName(productDTO.getName());
-        product.setDescription(productDTO.getDescription());
-        product.setPrice(productDTO.getPrice());
-        product.setQuantity(productDTO.getQuantity());
+	@GetMapping("/search")
+	public ResponseEntity<AppResponseDto> searchProduct(@RequestParam(required = false) String searchProduct) {
+		List<Product> products = productService.searchProduct(searchProduct);
+		AppResponseDto appResponseDto = new AppResponseDto(1001, "product searched perfectly", products);
+		return new ResponseEntity<AppResponseDto>(appResponseDto, HttpStatus.OK);
+	}
 
-        Product savedProduct = productService.addProduct(product);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
-    }
+	@GetMapping("/getAllProducts")
+	public ResponseEntity<List<Product>> getAllProducts() {
+		return ResponseEntity.ok(productService.getAllProducts());
+	}
 
 }

@@ -1,11 +1,14 @@
 package com.example.ecom.serviceImpl;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.example.ecom.exception.ResourceNotFoundException;
+import com.example.ecom.dto.ProductRequest;
+import com.example.ecom.dto.ProductResponse;
 import com.example.ecom.model.Product;
 import com.example.ecom.repo.ProductRepository;
 import com.example.ecom.service.ProductService;
@@ -16,40 +19,34 @@ public class ProductServiceImpl implements ProductService {
     @Autowired
     private ProductRepository productRepository;
 
-    @Override
-    public List<Product> getAllProducts() {
-        List<Product> products = productRepository.findAll();
-        if (products.isEmpty()) {
-            throw new ResourceNotFoundException("No products found.");
-        }
-        return products;
-    }
+    public ProductResponse addProduct(ProductRequest productRequest) {
+		if (productRepository.findByName(productRequest.getName()).isPresent()) {
+			throw new RuntimeException("Product already exists");
+		}
+		Product product = new Product();
+		BeanUtils.copyProperties(productRequest, product);
 
-    @Override
-    public List<Product> searchProducts(String keyword) {
-        List<Product> products = productRepository.findByNameContainingIgnoreCase(keyword);
-        if (products.isEmpty()) {
-            throw new ResourceNotFoundException("No products found matching: " + keyword);
-        }
-        return products;
-    }
+		Product savedProduct = productRepository.save(product);
+		ProductResponse productResponse = new ProductResponse();
+		BeanUtils.copyProperties(savedProduct, productResponse);
 
-    @Override
-    public Product addProduct(Product product) {
- 
-        if (product.getName() == null || product.getName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Product name is required.");
-        }
-        if (product.getDescription() == null || product.getDescription().trim().isEmpty()) {
-            throw new IllegalArgumentException("Product description is required.");
-        }
-        if (product.getPrice() < 0) {
-            throw new IllegalArgumentException("Product price must be non-negative.");
-        }
-        if (product.getQuantity() <= 0) {
-            throw new IllegalArgumentException("Product quantity must be greater than 0.");
-        }
+		return productResponse;
+	}
 
-        return productRepository.save(product);
-    }
+	public List<Product> searchProduct(String keyword) {
+		if (keyword == null || keyword.isBlank()) {
+			return productRepository.findAll();
+		}
+
+		List<Product> products = productRepository.findByNameContainingIgnoreCase(keyword);
+		if (products == null || products.isEmpty()) {
+			throw new NoSuchElementException("The searched product '" + keyword + "' is not available.");
+		}
+
+		return products;
+	}
+
+	public List<Product> getAllProducts() {
+		return productRepository.findAll();
+	}
 }

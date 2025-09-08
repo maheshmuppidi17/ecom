@@ -1,20 +1,24 @@
 package com.example.ecom.serviceImpl;
 
+import com.example.ecom.dto.ProductRequest;
+import com.example.ecom.dto.ProductResponse;
 import com.example.ecom.model.Product;
 import com.example.ecom.repo.ProductRepository;
-import org.junit.jupiter.api.BeforeEach;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class ProductServiceImplTest {
+@ExtendWith(MockitoExtension.class)
+class ProductServiceImplTest {
 
     @Mock
     private ProductRepository productRepository;
@@ -22,49 +26,98 @@ public class ProductServiceImplTest {
     @InjectMocks
     private ProductServiceImpl productService;
 
-    private Product product1;
-    private Product product2;
+    @Test
+    void testAddProduct_Success() {
+        ProductRequest request = new ProductRequest();
+        request.setName("EcoBottle");
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
+        Product savedProduct = new Product();
+        savedProduct.setName("EcoBottle");
 
-        product1 = new Product();
-        product1.setId("prod1");
-        product1.setName("Laptop");
-        product1.setPrice(1000.0);
+        when(productRepository.findByName("EcoBottle")).thenReturn(Optional.empty());
+        when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
 
-        product2 = new Product();
-        product2.setId("prod2");
-        product2.setName("Phone");
-        product2.setPrice(500.0);
+        ProductResponse response = productService.addProduct(request);
+
+        assertNotNull(response);
+        assertEquals("EcoBottle", response.getName());
+        verify(productRepository).findByName("EcoBottle");
+        verify(productRepository).save(any(Product.class));
+    }
+
+    @Test
+    void testAddProduct_AlreadyExists() {
+        ProductRequest request = new ProductRequest();
+        request.setName("EcoBottle");
+
+        Product existingProduct = new Product();
+        existingProduct.setName("EcoBottle");
+
+        when(productRepository.findByName("EcoBottle")).thenReturn(Optional.of(existingProduct));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            productService.addProduct(request);
+        });
+
+        assertEquals("Product already exists", exception.getMessage());
+        verify(productRepository).findByName("EcoBottle");
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void testSearchProduct_WithKeyword_Success() {
+        String keyword = "Eco";
+        Product product1 = new Product();
+        Product product2 = new Product();
+        List<Product> products = Arrays.asList(product1, product2);
+
+        when(productRepository.findByNameContainingIgnoreCase(keyword)).thenReturn(products);
+
+        List<Product> result = productService.searchProduct(keyword);
+
+        assertEquals(2, result.size());
+        verify(productRepository).findByNameContainingIgnoreCase(keyword);
+    }
+
+    @Test
+    void testSearchProduct_WithKeyword_NotFound() {
+        String keyword = "NonExistent";
+
+        when(productRepository.findByNameContainingIgnoreCase(keyword)).thenReturn(Collections.emptyList());
+
+        NoSuchElementException exception = assertThrows(NoSuchElementException.class, () -> {
+            productService.searchProduct(keyword);
+        });
+
+        assertEquals("The searched product 'NonExistent' is not available.", exception.getMessage());
+        verify(productRepository).findByNameContainingIgnoreCase(keyword);
+    }
+
+    @Test
+    void testSearchProduct_WithoutKeyword() {
+        Product product1 = new Product();
+        Product product2 = new Product();
+        List<Product> products = Arrays.asList(product1, product2);
+
+        when(productRepository.findAll()).thenReturn(products);
+
+        List<Product> result = productService.searchProduct(null);
+
+        assertEquals(2, result.size());
+        verify(productRepository).findAll();
     }
 
     @Test
     void testGetAllProducts() {
+        Product product1 = new Product();
+        Product product2 = new Product();
         List<Product> products = Arrays.asList(product1, product2);
+
         when(productRepository.findAll()).thenReturn(products);
 
         List<Product> result = productService.getAllProducts();
 
         assertEquals(2, result.size());
-        assertEquals("Laptop", result.get(0).getName());
-        assertEquals("Phone", result.get(1).getName());
-
-        verify(productRepository, times(1)).findAll();
-    }
-
-    @Test
-    void testSearchProducts() {
-        String keyword = "Laptop";
-        List<Product> products = Arrays.asList(product1);
-        when(productRepository.findByNameContainingIgnoreCase(keyword)).thenReturn(products);
-
-        List<Product> result = productService.searchProducts(keyword);
-
-        assertEquals(1, result.size());
-        assertEquals("Laptop", result.get(0).getName());
-
-        verify(productRepository, times(1)).findByNameContainingIgnoreCase(keyword);
+        verify(productRepository).findAll();
     }
 }

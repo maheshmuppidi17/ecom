@@ -14,6 +14,11 @@ public class Order {
     private LocalDateTime dateTime;
     private Double totalAmount;
     private List<CartItem> items; 
+    private String transactionId;
+
+    public String getTransactionId() { return transactionId; }
+    public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
+
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
